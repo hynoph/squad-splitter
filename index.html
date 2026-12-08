@@ -193,10 +193,6 @@ section > h2{font-size:20px;font-weight:700}
 <script>
 (function(){
 const HUES = 8;
-const STARTERS = [
-  {name:"Board games", where:""}, {name:"Food crawl", where:""}, {name:"Hike / walk", where:""},
-  {name:"Arcade", where:""}, {name:"Café & chill", where:""}, {name:"Karaoke", where:""}
-];
 const S = {
   acts:[], people:[], plan:null, meta:{}, mode:"connecting",
   tab: load("tab") || "me", myId: load("myId") || "",
@@ -389,7 +385,6 @@ async function addActivity(name, where){
   let hue = 0; while(used.includes(hue) && hue<HUES) hue++; if(hue>=HUES) hue = S.acts.length % HUES;
   await write(()=>store.set("activities", newId(), {name, where:where||"", min:2, max:8, hue, createdAt:Date.now()+S.acts.length}));
 }
-async function addStarters(){ for(const s of STARTERS) await addActivity(s.name, s.where); toast("Added 6 ideas. Edit or remove any on the Everyone tab."); }
 async function savePlan(plan, msg){ await write(()=>store.set("plan","current", plan), msg); }
 async function movePerson(pid, toAct){
   const plan = JSON.parse(JSON.stringify(S.plan)); const g = plan.groups;
@@ -482,8 +477,7 @@ function viewMe(){
     h("h2",null,"What are you up for?"),
     h("p",{class:"hint"}, "Tap up to three, in order. Your 1st pick counts most. Tap again to drop one."),
     S.acts.length ? h("div",{class:"tiles"},tiles) :
-      h("div",{class:"empty"}, h("b",null,"No ideas on the list yet"), h("span",null,"Add your own below, or start with a few common picks."),
-        h("button",{class:"btn", onclick:addStarters},"Add 6 starter ideas")),
+      h("div",{class:"empty"}, h("b",null,"No ideas on the list yet"), h("span",null,"Suggest the first one below.")),
     h("form",{class:"addrow", onsubmit:e=>{ e.preventDefault(); const i=document.getElementById("f-newact"); addActivity(i.value); i.value=""; }},
       h("input",{id:"f-newact", class:"field", placeholder:"Suggest something else (e.g. Thrift shopping)", maxLength:40, autocomplete:"off", "aria-label":"New idea"}),
       h("button",{class:"btn", type:"submit"},"Add idea"))
