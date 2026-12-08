@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Squad Splitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Permanent+Marker&display=swap">
+<style>
+/* Layout: one narrow app column; sticky tab bar; name-tag stickers are the recurring motif. */
+:root{
+  --paper:#EEF1EA; --card:#FFFFFF; --ink:#171A21; --muted:#5D6470; --line:#D7DBD1;
+  --accent:#2F43D9; --accent-ink:#FFFFFF; --tag:#FFD94D; --tag-ink:#1B1B16; --tag-band:#E2453A;
+  --good:#1D8752; --warn:#B8620E; --soft:#E4E8DF;
+  --h0:#E2453A; --h1:#2F43D9; --h2:#1D8752; --h3:#C77A00; --h4:#8B3FC7; --h5:#0E8A9A; --h6:#C2357A; --h7:#5A6B1F;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"DM Sans", "Segoe UI", system-ui, sans-serif;
+  --marker:"Permanent Marker", "Comic Sans MS", "Segoe Print", cursive;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#111318; --card:#1A1D24; --ink:#ECEEF2; --muted:#9BA2AE; --line:#2C3039;
+  --accent:#8191FF; --accent-ink:#0E1020; --tag:#EDC93F; --tag-ink:#1B1B16; --tag-band:#E05A4F;
+  --good:#4CC488; --warn:#E59A45; --soft:#22262E;
+  --h0:#F06A5F; --h1:#8191FF; --h2:#4CC488; --h3:#E5A53A; --h4:#B57CF0; --h5:#3EC0CF; --h6:#EC6BA8; --h7:#A9BD5A;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#111318; --card:#1A1D24; --ink:#ECEEF2; --muted:#9BA2AE; --line:#2C3039;
+  --accent:#8191FF; --accent-ink:#0E1020; --tag:#EDC93F; --tag-ink:#1B1B16; --tag-band:#E05A4F;
+  --good:#4CC488; --warn:#E59A45; --soft:#22262E;
+  --h0:#F06A5F; --h1:#8191FF; --h2:#4CC488; --h3:#E5A53A; --h4:#B57CF0; --h5:#3EC0CF; --h6:#EC6BA8; --h7:#A9BD5A;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.title-row{display:flex;align-items:center;gap:8px;min-width:0}
+h1{font-size:clamp(28px,6vw,40px);font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+#f-title{font-family:var(--display);font-size:clamp(24px,5vw,34px);font-weight:800;border:2px solid var(--accent);border-radius:8px;background:var(--card);padding:2px 8px;width:100%;max-width:440px}
+.count{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+.count b{color:var(--ink);font-size:22px}
+.icon-btn{border:none;background:none;color:var(--muted);padding:6px;border-radius:6px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.icon-btn:hover{color:var(--ink)}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:14px 10px;margin-top:10px}
+.tab{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 6px;text-align:center;font-weight:700;font-family:var(--display);font-size:15px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.tab small{font-family:var(--body);font-weight:500;font-size:11.5px;color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.tab[aria-selected="true"] small{color:var(--paper);opacity:.75}
+
+.banner{border-radius:10px;padding:10px 14px;font-size:14px;background:var(--soft);color:var(--muted);margin-bottom:12px}
+.banner.warn{color:var(--warn)}
+section{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+section > h2{font-size:20px;font-weight:700}
+.hint{color:var(--muted);font-size:13.5px;margin:0}
+
+/* name tag sticker */
+.nametag{background:var(--tag);color:var(--tag-ink);border-radius:14px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.12);max-width:420px}
+.nametag .band{background:var(--tag-band);color:#fff;text-align:center;padding:8px 10px 6px}
+.nametag .band strong{display:block;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.06em;line-height:1}
+.nametag .band span{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.nametag .slot{padding:14px 16px 16px;background:#fff}
+#f-name{width:100%;border:none;border-bottom:2px dashed #b9b9b0;background:transparent;color:#16161a;font-family:var(--marker);font-size:30px;padding:4px 2px;outline:none}
+#f-name::placeholder{color:#b7b7ae}
+#f-name:focus{border-bottom-color:var(--accent)}
+
+.whois{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13.5px}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* activity tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{position:relative;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 12px 12px 16px;display:flex;flex-direction:column;gap:2px;min-height:82px;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--hue)}
+.tile .nm{font-weight:700;font-family:var(--display);font-size:16px;line-height:1.2;padding-right:30px;overflow-wrap:anywhere}
+.tile .sub{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.tile.picked{border-color:var(--hue)}
+.tile .rank{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--hue);color:#fff;font-family:var(--display);font-weight:800;display:grid;place-items:center;font-size:15px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.addrow input{flex:1 1 180px;min-width:0}
+.field{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px}
+.field:focus{border-color:var(--accent);outline:none}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:9px 16px;font-weight:700}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.big{font-size:17px;padding:13px 22px;font-family:var(--display)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger{border-color:var(--h0);color:var(--h0)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.opt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);margin-top:2px;flex:none}
+.opt label{display:flex;flex-direction:column;cursor:pointer}
+.opt b{font-weight:700}
+.opt span{color:var(--muted);font-size:13.5px}
+.opt select{margin-top:6px;max-width:100%}
+
+/* demand */
+.demand{display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 14px}
+.drow{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;padding-block:8px;border-bottom:1px solid var(--line)}
+.drow:last-child{border-bottom:none}
+.drow .nm{font-weight:700;font-size:14px;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--hue);flex:none}
+.bar{display:flex;height:16px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--hue)}
+.bar i.r2{opacity:.55}.bar i.r3{opacity:.28}
+.drow .meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;background:var(--ink);margin-right:5px;vertical-align:-1px}
+.actedit{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:10px;background:var(--soft);border-radius:10px}
+.actedit label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.actedit .field{padding:6px 8px;width:100%}
+.actedit .row{grid-column:1/-1}
+
+.people{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:12px}
+.person{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.person:last-child{border-bottom:none}
+.person .who{min-width:0;flex:1 1 220px}
+.person .who b{font-size:15px}
+.person .picks{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--muted);margin-top:2px}
+.person .picks span{display:inline-flex;align-items:center;gap:4px}
+.you{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--tag);color:var(--tag-ink);border-radius:4px;padding:1px 6px;margin-left:6px}
+.tagflag{font-size:11.5px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
+
+/* groups */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:var(--display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.group{background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.group .gh{background:var(--hue);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.group .gh h3{font-size:19px;font-weight:800;overflow-wrap:anywhere;min-width:0}
+.group .gh span{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;white-space:nowrap;opacity:.9}
+.group .where{padding:8px 14px 0;font-size:13px;color:var(--muted)}
+.members{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 14px}
+.mtag{border:none;background:var(--tag);color:var(--tag-ink);border-radius:8px;padding:3px 10px 4px;font-family:var(--marker);font-size:16px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1.5px 0 rgba(0,0,0,.15)}
+.mtag small{font-family:var(--body);font-size:10.5px;font-weight:700;background:rgba(0,0,0,.12);border-radius:4px;padding:0 4px}
+.mtag.me{outline:3px solid var(--ink);outline-offset:1px}
+.mtag.sel{background:var(--ink);color:var(--paper)}
+.mtag.sel small{background:rgba(255,255,255,.2)}
+.moveto{margin:0 14px 14px;border:2px dashed var(--accent);color:var(--accent);background:transparent;border-radius:10px;padding:8px;font-weight:700}
+.mine{background:var(--ink);color:var(--paper);border-radius:12px;padding:14px 16px;font-size:16px}
+.mine b{font-family:var(--display);font-size:20px}
+.regroup{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.regroup label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px;min-width:0}
+.regroup .field{width:100%}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty b{color:var(--ink);font-family:var(--display);font-size:18px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:500;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (max-width:520px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drow{grid-template-columns:minmax(0,1fr) auto}
+  .drow .bar{grid-column:1/-1;grid-row:2}
+  .regroup{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:no-preference){ .tile,.mtag,.btn,.tab{transition:border-color .15s, background .15s, transform .1s} .tile:active,.mtag:active{transform:scale(.97)} }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div style="min-width:0;flex:1 1 280px">
+      <div class="eyebrow">Hangout split</div>
+      <div class="title-row" id="title-row"></div>
+    </div>
+    <div class="count" id="count"></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div id="note"></div>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const HUES = 8;
+const STARTERS = [
+  {name:"Board games", where:""}, {name:"Food crawl", where:""}, {name:"Hike / walk", where:""},
+  {name:"Arcade", where:""}, {name:"Café & chill", where:""}, {name:"Karaoke", where:""}
+];
+const S = {
+  acts:[], people:[], plan:null, meta:{}, mode:"connecting",
+  tab: load("tab") || "me", myId: load("myId") || "",
+  draft:null, dirty:false, moving:null, editAct:null, confirm:null, editTitle:false, loaded:{acts:false,people:false}
+};
+let db = null;
+
+function load(k){ try{ return localStorage.getItem("ss-"+k); }catch(e){ return null; } }
+function save(k,v){ try{ v==null ? localStorage.removeItem("ss-"+k) : localStorage.setItem("ss-"+k,v); }catch(e){} }
+function newId(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
+
+/* ---------- tiny DOM helper (text only, never markup) ---------- */
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  if(props) for(const k in props){
+    const v = props[k];
+    if(v==null || v===false) continue;
+    if(k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if(k==="class") el.className = v;
+    else if(k==="style") el.setAttribute("style", v);
+    else if(k in el && k!=="list") { try{ el[k]=v; }catch(e){ el.setAttribute(k,v); } }
+    else el.setAttribute(k, v===true ? "" : v);
+  }
+  for(const c of kids.flat(Infinity)){ if(c==null||c===false) continue; el.append(c instanceof Node ? c : String(c)); }
+  return el;
+}
+function hueVar(a){ return "--hue:var(--h"+((a && a.hue!=null ? a.hue : 0) % HUES)+")"; }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, 2600); }
+const ord = n => ["1st","2nd","3rd"][n] || "";
+
+/* ---------- store: live db, or this-device fallback ---------- */
+const store = {
+  async set(col,id,data){
+    if(db){ await db.collection(col).doc(id).set(data); return; }
+    applyLocal(col,id,data);
+  },
+  async del(col,id){
+    if(db){ await db.collection(col).doc(id).delete(); return; }
+    applyLocal(col,id,null);
+  }
+};
+function applyLocal(col,id,data){
+  const put = (arr)=>{ const i=arr.findIndex(x=>x.id===id); if(i>=0) arr.splice(i,1); if(data) arr.push({id,...data}); };
+  if(col==="activities"){ put(S.acts); S.acts.sort(byCreated); }
+  else if(col==="people"){ put(S.people); S.people.sort(byCreated); }
+  else if(col==="plan") S.plan = data;
+  else if(col==="meta") S.meta = data || {};
+  render();
+}
+const byCreated = (a,b)=>(a.createdAt||0)-(b.createdAt||0);
+async function write(fn, okMsg){
+  try{ await fn(); if(okMsg) toast(okMsg); }
+  catch(e){
+    const c = e && e.code;
+    if(c==="invalid_argument") toast("You can view this, but your access doesn't allow changes. Ask the organizer for Contributor access.");
+    else if(c==="quota_exceeded") toast("The list is full. Remove a few old entries and try again.");
+    else toast("Couldn't save just now. Check your connection and try again.");
+  }
+}
+
+function firebaseDb(){
+  const cfg = window.FIREBASE_CONFIG;
+  if(!cfg || !cfg.projectId || !window.firebase) return null;
+  try{ if(!firebase.apps.length) firebase.initializeApp(cfg); return firebase.firestore(); }
+  catch(e){ console.error(e); return null; }
+}
+function connect(){
+  const fallback = setTimeout(()=>{ if(S.mode==="connecting"){ S.mode="slow"; render(); } }, 10000);
+  const fb = firebaseDb();
+  const use = fb ? Promise.resolve(fb) : window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null);
+  Promise.resolve(use).then(d=>{
+    clearTimeout(fallback);
+    if(!d){ S.mode="local"; S.loaded={acts:true,people:true}; render(); return; }
+    db = d; S.mode="live";
+    const fail = ()=>{ S.mode="broken"; render(); };
+    db.collection("activities").onSnapshot(snap=>{
+      S.acts = snap.docs.map(x=>({id:x.id,...x.data()})).sort(byCreated);
+      if(!snap.metadata.fromCache) S.loaded.acts=true; render();
+    }, fail);
+    db.collection("people").onSnapshot(snap=>{
+      S.people = snap.docs.map(x=>({id:x.id,...x.data()})).sort(byCreated);
+      if(!snap.metadata.fromCache) S.loaded.people=true; render();
+    }, fail);
+    db.doc("plan/current").onSnapshot(s=>{ S.plan = s.exists ? s.data() : null; render(); }, fail);
+    db.doc("meta/event").onSnapshot(s=>{ S.meta = s.exists ? s.data() : {}; render(); }, fail);
+  }).catch(()=>{ clearTimeout(fallback); S.mode="local"; S.loaded={acts:true,people:true}; render(); });
+}
+
+/* ---------- derived ---------- */
+const actById = id => S.acts.find(a=>a.id===id);
+const personById = id => S.people.find(p=>p.id===id);
+const validPicks = p => (p.picks||[]).filter(id=>actById(id));
+function demand(){
+  const d = {}; S.acts.forEach(a=>d[a.id]=[0,0,0]);
+  S.people.forEach(p=>validPicks(p).forEach((id,i)=>{ if(d[id]) d[id][i]++; }));
+  return d;
+}
+function blankDraft(forOther){ return {id:"", name:"", picks:[], buddy:"", flex:false, forOther:!!forOther}; }
+function syncDraft(){
+  if(S.dirty) return;
+  if(S.draft && S.draft.forOther) return;
+  const me = S.myId && personById(S.myId);
+  if(me) S.draft = {id:me.id, name:me.name||"", picks:validPicks(me), buddy:me.buddy||"", flex:!!me.flex, forOther:false};
+  else if(!S.draft || S.draft.id) S.draft = blankDraft(false);
+}
+
+/* ---------- the splitter ---------- */
+function points(p, actId){
+  const r = validPicks(p).indexOf(actId);
+  if(r>=0) return [3,2,1][r];
+  return p.flex ? 1.5 : 0;
+}
+function makeSplit(){
+  const people = S.people.filter(p=>(p.name||"").trim());
+  const acts = S.acts;
+  const act = Object.fromEntries(acts.map(a=>[a.id,a]));
+  // buddies become one unit that moves together
+  const parent = {}; people.forEach(p=>parent[p.id]=p.id);
+  const find = x => parent[x]===x ? x : (parent[x]=find(parent[x]));
+  people.forEach(p=>{ if(p.buddy && parent[p.buddy]!==undefined) parent[find(p.id)] = find(p.buddy); });
+  const unitMap = {}; people.forEach(p=>{ (unitMap[find(p.id)] ||= []).push(p); });
+  const units = Object.values(unitMap);
+  const maxOf = a => Math.max(1, +a.max || 99), minOf = a => Math.max(1, +a.min || 1);
+
+  function assign(active, rnd){
+    const order = units.map(u=>({u, k:rnd()})).sort((x,y)=> (y.u.length-x.u.length) || (x.k-y.k)).map(x=>x.u);
+    const count = {}, groups = {}; active.forEach(a=>{count[a]=0; groups[a]=[];});
+    for(const u of order){
+      let best=null, bestScore=-1;
+      for(const a of active){
+        if(count[a] + u.length > maxOf(act[a])) continue;
+        const s = u.reduce((t,p)=>t+points(p,a),0) + rnd()*0.01;
+        if(s>bestScore){ bestScore=s; best=a; }
+      }
+      if(best==null){ // everything full: overflow into the roomiest
+        best = [...active].sort((x,y)=>(maxOf(act[y])-count[y])-(maxOf(act[x])-count[x]))[0];
+      }
+      count[best]+=u.length; groups[best].push(...u.map(p=>p.id));
+    }
+    return {count, groups};
+  }
+  function trial(rnd){
+    const active = new Set(acts.map(a=>a.id));
+    let res;
+    for(let i=0;i<=acts.length;i++){
+      res = assign(active, rnd);
+      const under = [...active].filter(a=>res.count[a] < minOf(act[a]));
+      if(!under.length || active.size<=1) break;
+      under.sort((x,y)=>(res.count[x]-res.count[y]) || (rnd()-.5));
+      active.delete(under[0]);
+    }
+    let score=0;
+    for(const a in res.groups){
+      res.groups[a].forEach(id=>score+=points(personById(id),a));
+      score -= Math.max(0,res.count[a]-maxOf(act[a]))*6;
+    }
+    return {res, score};
+  }
+  let best=null;
+  for(let t=0;t<400;t++){ const r = trial(Math.random); if(!best || r.score>best.score) best=r; }
+  const groups = {}; Object.entries(best.res.groups).forEach(([a,ids])=>{ if(ids.length) groups[a]=ids; });
+  return { groups, dropped: acts.map(a=>a.id).filter(id=>!groups[id]), madeAt: Date.now(), edited:false };
+}
+
+/* ---------- actions ---------- */
+function togglePick(id){
+  const d = S.draft; const i = d.picks.indexOf(id);
+  if(i>=0) d.picks.splice(i,1);
+  else if(d.picks.length<3) d.picks.push(id);
+  else { d.picks[2]=id; }
+  S.dirty = true; render();
+}
+async function savePerson(){
+  const d = S.draft; const name = d.name.trim();
+  if(!name){ toast("Write a name on the tag first."); document.getElementById("f-name")?.focus(); return; }
+  const id = d.id || newId();
+  const prev = personById(id);
+  const data = { name, picks:d.picks.slice(0,3), buddy: d.buddy && d.buddy!==id ? d.buddy : "", flex:!!d.flex,
+                 createdAt: prev ? (prev.createdAt||Date.now()) : Date.now(), updatedAt: Date.now() };
+  await write(()=>store.set("people", id, data), prev ? "Updated "+name+"'s picks" : name+" is in");
+  if(!d.forOther){ S.myId = id; save("myId", id); }
+  S.dirty=false;
+  S.draft = d.forOther ? blankDraft(true) : null;
+  syncDraft(); render();
+}
+async function addActivity(name, where){
+  name = (name||"").trim(); if(!name) return;
+  if(S.acts.some(a=>a.name.toLowerCase()===name.toLowerCase())){ toast(name+" is already on the list"); return; }
+  const used = S.acts.map(a=>a.hue);
+  let hue = 0; while(used.includes(hue) && hue<HUES) hue++; if(hue>=HUES) hue = S.acts.length % HUES;
+  await write(()=>store.set("activities", newId(), {name, where:where||"", min:2, max:8, hue, createdAt:Date.now()+S.acts.length}));
+}
+async function addStarters(){ for(const s of STARTERS) await addActivity(s.name, s.where); toast("Added 6 ideas. Edit or remove any on the Everyone tab."); }
+async function savePlan(plan, msg){ await write(()=>store.set("plan","current", plan), msg); }
+async function movePerson(pid, toAct){
+  const plan = JSON.parse(JSON.stringify(S.plan)); const g = plan.groups;
+  for(const a in g){ g[a] = g[a].filter(x=>x!==pid); if(!g[a].length) delete g[a]; }
+  (g[toAct] ||= []).push(pid);
+  plan.dropped = S.acts.map(a=>a.id).filter(id=>!g[id]); plan.edited = true;
+  S.moving = null;
+  await savePlan(plan, (personById(pid)?.name||"They")+" moved to "+(actById(toAct)?.name||"that group"));
+}
+function copyText(){
+  const m = S.meta||{}; const g = S.plan.groups; const lines = [];
+  lines.push((m.title||"Hangout")+" — groups");
+  lines.push("");
+  S.acts.filter(a=>g[a.id]).forEach(a=>{
+    const names = g[a.id].map(id=>personById(id)?.name).filter(Boolean);
+    lines.push(a.name+(a.where?" @ "+a.where:"")+" ("+names.length+"): "+names.join(", "));
+  });
+  if(m.regroupTime || m.regroupPlace) { lines.push(""); lines.push("Regroup: "+[m.regroupTime,m.regroupPlace].filter(Boolean).join(" at ")); }
+  return lines.join("\n");
+}
+
+/* ---------- render ---------- */
+function render(){
+  syncDraft();
+  const act = document.activeElement; const fid = act && act.id; let sel=null;
+  try{ if(fid && act.selectionStart!=null) sel=[act.selectionStart, act.selectionEnd]; }catch(e){}
+  renderHeader(); renderTabs(); renderNote();
+  const v = document.getElementById("view"); v.replaceChildren(
+    S.tab==="me" ? viewMe() : S.tab==="all" ? viewAll() : viewGroups());
+  if(fid){ const el=document.getElementById(fid); if(el && el!==document.activeElement){ el.focus(); if(sel) try{ el.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
+}
+function renderHeader(){
+  const tr = document.getElementById("title-row"); const title = (S.meta&&S.meta.title) || "Saturday hangout";
+  if(S.editTitle){
+    const inp = h("input",{id:"f-title", value:title, "aria-label":"Hangout name",
+      onkeydown:e=>{ if(e.key==="Enter") e.target.blur(); if(e.key==="Escape"){ S.editTitle=false; render(); } },
+      onblur:e=>{ S.editTitle=false; const t=e.target.value.trim(); if(t && t!==title) write(()=>store.set("meta","event",{...S.meta,title:t})); render(); }});
+    tr.replaceChildren(inp);
+  } else tr.replaceChildren(h("h1",null,title), h("button",{class:"icon-btn", onclick:()=>{S.editTitle=true; render(); setTimeout(()=>document.getElementById("f-title")?.select(),0);}},"Rename"));
+  const named = S.people.filter(p=>(p.name||"").trim()).length;
+  document.getElementById("count").replaceChildren(h("b",null,String(named))," in · ", h("b",null,String(S.acts.length))," ideas");
+}
+function renderTabs(){
+  const tabs = [["me","Me","your picks"],["all","Everyone","who wants what"],["groups","Groups","the split"]];
+  document.getElementById("tabs").replaceChildren(...tabs.map(([k,l,s])=>h("button",{class:"tab", role:"tab", "aria-selected":String(S.tab===k),
+    onclick:()=>{ S.tab=k; save("tab",k); S.moving=null; render(); window.scrollTo({top:0}); }}, l, h("small",null,s))));
+}
+function renderNote(){
+  const n = document.getElementById("note"); let msg=null, cls="banner";
+  if(S.mode==="connecting") msg="Loading the crew…";
+  else if(S.mode==="slow") msg="Can't reach the shared list yet. It'll fill in once the connection comes through.";
+  else if(S.mode==="local"){ msg = window.claude ? "Sign in to claude.ai to share this with the group. Right now anything you add stays on this device only."
+      : "No shared database is set up yet, so anything you add stays on this device only. See README for the 5-minute Firebase setup."; cls+=" warn"; }
+  else if(S.mode==="broken"){ msg="Lost the connection to the shared list. Reload the page to reconnect."; cls+=" warn"; }
+  n.replaceChildren(msg ? h("div",{class:cls},msg) : "");
+}
+
+function viewMe(){
+  const d = S.draft; const dem = demand();
+  const others = S.people.filter(p=>p.id!==d.id && (p.name||"").trim());
+  const frag = h("div");
+
+  // switcher: pick your existing tag, or add someone else
+  if(S.people.length){
+    frag.append(h("div",{class:"whois"},
+      h("span",{class:"hint"}, d.forOther ? "Adding someone else." : (d.id ? "Editing "+(d.name||"this person")+"." : "Already added?")),
+      d.id || d.forOther ? h("button",{class:"pill", onclick:()=>{ S.draft = S.myId && personById(S.myId) ? null : blankDraft(false); S.dirty=false; syncDraft(); render(); }}, S.myId && personById(S.myId) && d.id!==S.myId ? "Back to me" : (d.forOther ? "Cancel" : null)) : null,
+      !d.id && !d.forOther ? S.people.slice(0,30).map(p=>h("button",{class:"pill", onclick:()=>{ S.myId=p.id; save("myId",p.id); S.dirty=false; S.draft=null; syncDraft(); render(); }}, p.name)) : null,
+      !d.forOther ? h("button",{class:"pill", onclick:()=>{ S.draft=blankDraft(true); S.dirty=false; render(); setTimeout(()=>document.getElementById("f-name")?.focus(),0); }}, "+ Add someone without the link") : null
+    ));
+  }
+
+  frag.append(h("section",null,
+    h("div",{class:"nametag"},
+      h("div",{class:"band"}, h("strong",null,"HELLO"), h("span",null,"my name is")),
+      h("div",{class:"slot"}, h("input",{id:"f-name", value:d.name, placeholder:"Your name", maxLength:40, autocomplete:"off", "aria-label":"Name",
+        oninput:e=>{ d.name=e.target.value; S.dirty=true; }}))
+    )
+  ));
+
+  const tiles = S.acts.map(a=>{
+    const r = d.picks.indexOf(a.id); const n = dem[a.id].reduce((x,y)=>x+y,0);
+    return h("button",{class:"tile"+(r>=0?" picked":""), style:hueVar(a), "aria-pressed":String(r>=0), onclick:()=>togglePick(a.id)},
+      r>=0 ? h("span",{class:"rank","aria-label":ord(r)+" choice"}, String(r+1)) : null,
+      h("span",{class:"nm"},a.name),
+      a.where ? h("span",{class:"sub"},a.where) : null,
+      h("span",{class:"sub"}, n ? n+" interested" : "No takers yet"));
+  });
+  frag.append(h("section",null,
+    h("h2",null,"What are you up for?"),
+    h("p",{class:"hint"}, "Tap up to three, in order. Your 1st pick counts most. Tap again to drop one."),
+    S.acts.length ? h("div",{class:"tiles"},tiles) :
+      h("div",{class:"empty"}, h("b",null,"No ideas on the list yet"), h("span",null,"Add your own below, or start with a few common picks."),
+        h("button",{class:"btn", onclick:addStarters},"Add 6 starter ideas")),
+    h("form",{class:"addrow", onsubmit:e=>{ e.preventDefault(); const i=document.getElementById("f-newact"); addActivity(i.value); i.value=""; }},
+      h("input",{id:"f-newact", class:"field", placeholder:"Suggest something else (e.g. Thrift shopping)", maxLength:40, autocomplete:"off", "aria-label":"New idea"}),
+      h("button",{class:"btn", type:"submit"},"Add idea"))
+  ));
+
+  frag.append(h("section",null,
+    h("h2",null,"A couple of extras"),
+    h("div",{class:"opt"}, h("input",{type:"checkbox", id:"f-flex", checked:d.flex, onchange:e=>{ d.flex=e.target.checked; S.dirty=true; }}),
+      h("label",{for:"f-flex"}, h("b",null,"I'm easy"), h("span",null,"Put me wherever a group is short on people. Your picks still count first."))),
+    h("div",{class:"opt"},
+      h("label",{for:"f-buddy", style:"flex:1;min-width:0"}, h("b",null,"Keep me with…"), h("span",null,"One person you want to end up with. You'll always land in the same group."),
+        h("select",{id:"f-buddy", class:"field", onchange:e=>{ d.buddy=e.target.value; S.dirty=true; }},
+          h("option",{value:""},"Nobody in particular"),
+          others.map(p=>h("option",{value:p.id, selected:d.buddy===p.id}, p.name)))))
+  ));
+
+  frag.append(h("section",null, h("div",{class:"row"},
+    h("button",{class:"btn primary big", onclick:savePerson, disabled:S.mode==="connecting"||S.mode==="broken"},
+      d.forOther ? "Add this person" : (d.id ? "Update my picks" : "I'm in")),
+    S.dirty ? h("span",{class:"hint"},"Not saved yet") : (d.id && !d.forOther ? h("span",{class:"hint"},"Saved. Change anything and update.") : null)
+  )));
+  return frag;
+}
+
+function viewAll(){
+  const dem = demand(); const frag = h("div");
+  const named = S.people.filter(p=>(p.name||"").trim());
+  const maxN = Math.max(1, ...S.acts.map(a=>dem[a.id].reduce((x,y)=>x+y,0)));
+
+  const rows = S.acts.map(a=>{
+    const [r1,r2,r3] = dem[a.id];
+    const editing = S.editAct===a.id;
+    const row = h("div",{class:"drow", style:hueVar(a)},
+      h("div",{class:"nm"}, h("span",{class:"dot"}), a.name),
+      h("div",{class:"bar", title:r1+" first, "+r2+" second, "+r3+" third"},
+        h("i",{style:"width:"+(r1/maxN*100)+"%"}), h("i",{class:"r2", style:"width:"+(r2/maxN*100)+"%"}), h("i",{class:"r3", style:"width:"+(r3/maxN*100)+"%"})),
+      h("div",{class:"meta"}, r1+" · "+(r2+r3)+" · fits "+(a.min||1)+"–"+(a.max||"∞"),
+        h("button",{class:"icon-btn", onclick:()=>{ S.editAct = editing?null:a.id; S.confirm=null; render(); }}, editing?"Close":"Edit")));
+    if(editing){
+      const f = {name:a.name, where:a.where||"", min:a.min||2, max:a.max||8};
+      row.append(h("div",{class:"actedit"},
+        h("label",null,"Name", h("input",{id:"e-name", class:"field", value:f.name, maxLength:40, oninput:e=>f.name=e.target.value})),
+        h("label",null,"Where", h("input",{id:"e-where", class:"field", value:f.where, placeholder:"Optional", maxLength:60, oninput:e=>f.where=e.target.value})),
+        h("label",null,"Fewest people", h("input",{id:"e-min", class:"field", type:"number", min:1, max:30, value:f.min, oninput:e=>f.min=e.target.value})),
+        h("label",null,"Most people", h("input",{id:"e-max", class:"field", type:"number", min:1, max:40, value:f.max, oninput:e=>f.max=e.target.value})),
+        h("div",{class:"row"},
+          h("button",{class:"btn primary", onclick:async()=>{
+            const mn=Math.max(1,parseInt(f.min)||1), mx=Math.max(mn,parseInt(f.max)||mn);
+            const {id, ...rest} = a; S.editAct=null;
+            await write(()=>store.set("activities",a.id,{...rest, name:f.name.trim()||a.name, where:f.where.trim(), min:mn, max:mx}),"Saved");
+          }},"Save"),
+          S.confirm==="act:"+a.id
+            ? h("button",{class:"btn danger", onclick:async()=>{ S.editAct=null; S.confirm=null; await write(()=>store.del("activities",a.id), a.name+" removed"); }},"Yes, remove "+a.name)
+            : h("button",{class:"btn danger", onclick:()=>{ S.confirm="act:"+a.id; render(); }},"Remove idea"),
+          S.confirm==="act:"+a.id ? h("span",{class:"hint"},"Anyone who picked it loses that pick.") : null)));
+    }
+    return row;
+  });
+
+  frag.append(h("section",null,
+    h("h2",null,"Where people are leaning"),
+    h("div",{class:"legend"}, h("span",null,h("i"),"1st pick"), h("span",null,h("i",{style:"opacity:.55"}),"2nd"), h("span",null,h("i",{style:"opacity:.28"}),"3rd"),
+      h("span",null,"Numbers: 1st picks · other picks · group size")),
+    S.acts.length ? h("div",{class:"demand"},rows) :
+      h("div",{class:"empty"}, h("b",null,"No ideas yet"), h("span",null,"Add some on the Me tab."))
+  ));
+
+  frag.append(h("section",null,
+    h("h2",null,"Who's in ("+named.length+")"),
+    named.length ? h("div",{class:"people"}, named.map(p=>{
+      const picks = validPicks(p).map((id,i)=>{ const a=actById(id); return h("span",{style:hueVar(a)}, h("span",{class:"dot"}), (i+1)+". "+a.name); });
+      const bud = p.buddy && personById(p.buddy);
+      return h("div",{class:"person"},
+        h("div",{class:"who"}, h("b",null,p.name), p.id===S.myId ? h("span",{class:"you"},"you") : null,
+          h("div",{class:"picks"}, picks.length ? picks : h("span",null,"No picks yet"),
+            p.flex ? h("span",{class:"tagflag"},"easy") : null,
+            bud ? h("span",{class:"tagflag"},"with "+bud.name) : null)),
+        h("div",{class:"row"},
+          h("button",{class:"icon-btn", onclick:()=>{ S.draft={id:p.id,name:p.name,picks:validPicks(p),buddy:p.buddy||"",flex:!!p.flex,forOther:p.id!==S.myId}; S.dirty=false; S.tab="me"; save("tab","me"); render(); window.scrollTo({top:0}); }},"Edit"),
+          S.confirm==="p:"+p.id
+            ? h("button",{class:"btn danger", style:"padding:4px 10px", onclick:async()=>{ S.confirm=null; if(p.id===S.myId){ S.myId=""; save("myId",null);} await write(()=>store.del("people",p.id), p.name+" removed"); }},"Remove "+p.name+"?")
+            : h("button",{class:"icon-btn", onclick:()=>{ S.confirm="p:"+p.id; render(); }},"Remove")));
+    })) : h("div",{class:"empty"}, h("b",null,"Nobody's in yet"), h("span",null,"Share this page with the group. Each person fills in the Me tab."))
+  ));
+  return frag;
+}
+
+function viewGroups(){
+  const frag = h("div"); const m = S.meta||{}; const plan = S.plan;
+  const named = S.people.filter(p=>(p.name||"").trim());
+  const canSplit = named.length>=2 && S.acts.length>=1;
+
+  // regroup info
+  const r = {t:m.regroupTime||"", p:m.regroupPlace||""};
+  const saveMeta = ()=>{ if(r.t!==(m.regroupTime||"") || r.p!==(m.regroupPlace||"")) write(()=>store.set("meta","event",{...m, regroupTime:r.t.trim(), regroupPlace:r.p.trim()}),"Regroup spot saved"); };
+  frag.append(h("section",null,
+    h("h2",null,"Regroup after"),
+    h("div",{class:"regroup"},
+      h("label",null,"Time", h("input",{id:"f-rtime", class:"field", value:r.t, placeholder:"e.g. 9:30 pm", maxLength:30, oninput:e=>r.t=e.target.value, onchange:saveMeta})),
+      h("label",null,"Place", h("input",{id:"f-rplace", class:"field", value:r.p, placeholder:"e.g. Corner of Main & 5th", maxLength:80, oninput:e=>r.p=e.target.value, onchange:saveMeta})))
+  ));
+
+  // split button + staleness
+  let changed = 0;
+  if(plan){ const inPlan = new Set(Object.values(plan.groups||{}).flat());
+    changed = named.filter(p=>(p.updatedAt||0)>plan.madeAt || !inPlan.has(p.id)).length; }
+  frag.append(h("section",null, h("div",{class:"row"},
+    h("button",{class:"btn primary big", disabled:!canSplit, onclick:()=>{
+      if(plan && plan.edited && S.confirm!=="resplit"){ S.confirm="resplit"; render(); return; }
+      S.confirm=null; savePlan(makeSplit(), plan ? "Fresh split made" : "Split made"); }},
+      plan ? "Split again" : "Split us up"),
+    S.confirm==="resplit" ? h("span",{class:"hint", style:"color:var(--warn)"},"This undoes the moves you made by hand. Tap again to go ahead.") :
+    !canSplit ? h("span",{class:"hint"},"Needs at least 2 people and 1 idea.") :
+    plan && changed ? h("span",{class:"hint", style:"color:var(--warn)"}, changed+(changed===1?" person has":" people have")+" joined or changed picks since this split.") :
+    plan ? h("span",{class:"hint"},"Each split tries 400 arrangements and keeps the happiest one.") : h("span",{class:"hint"},"Everyone sees the result as soon as it's made.")
+  )));
+
+  if(!plan){
+    frag.append(h("section",null, h("div",{class:"empty"}, h("b",null,"No groups yet"),
+      h("span",null,"When everyone's in, tap Split us up. Groups that can't reach their fewest-people number get folded into others, buddies stay together, and easy-going people fill the gaps."))));
+    return frag;
+  }
+
+  const g = plan.groups||{};
+  const placed = new Set(Object.values(g).flat());
+  // my group
+  const myAct = S.myId && Object.keys(g).find(a=>g[a].includes(S.myId));
+  if(myAct && actById(myAct)){ const a=actById(myAct);
+    frag.append(h("section",null, h("div",{class:"mine"}, "You're with ", h("b",null,a.name), a.where ? " at "+a.where : "", ".",
+      (m.regroupTime||m.regroupPlace) ? h("div",{style:"font-size:14px;opacity:.8;margin-top:4px"}, "Everyone meets back "+[m.regroupTime?"at "+m.regroupTime:"", m.regroupPlace?"at "+m.regroupPlace:""].filter(Boolean).join(", ")+".") : null))); }
+
+  // stats
+  let c=[0,0,0], flex=0, none=0, bReq=0, bKept=0;
+  Object.entries(g).forEach(([a,ids])=>ids.forEach(id=>{ const p=personById(id); if(!p) return;
+    const r=validPicks(p).indexOf(a); if(r>=0) c[r]++; else if(p.flex) flex++; else none++;
+    if(p.buddy && personById(p.buddy)){ bReq++; if(ids.includes(p.buddy)) bKept++; } }));
+  frag.append(h("section",null, h("div",{class:"stats"},
+    h("div",{class:"stat"}, h("b",null,String(c[0])), h("span",null,"got their 1st pick")),
+    h("div",{class:"stat"}, h("b",null,String(c[1]+c[2])), h("span",null,"got their 2nd or 3rd")),
+    h("div",{class:"stat"}, h("b",null,String(flex+none)), h("span",null, none ? none+" placed outside their picks" : "flexible, placed where needed")),
+    h("div",{class:"stat"}, h("b",null, bReq ? bKept+"/"+bReq : "—"), h("span",null,"buddy requests kept")))));
+
+  // groups
+  const moving = S.moving;
+  const tag = (pid, a)=>{ const p = personById(pid); if(!p) return null;
+    const r = a ? validPicks(p).indexOf(a) : -1;
+    return h("button",{class:"mtag"+(pid===S.myId?" me":"")+(moving===pid?" sel":""), "aria-pressed":String(moving===pid),
+      title:"Tap to move "+p.name, onclick:()=>{ S.moving = moving===pid?null:pid; render(); }},
+      p.name, a ? h("small",null, r>=0 ? ord(r) : (p.flex?"easy":"—")) : null); };
+  const cards = S.acts.filter(a=>g[a.id]).map(a=>{
+    const ids = g[a.id].filter(id=>personById(id)); const over = ids.length > (a.max||99); const under = ids.length < (a.min||1);
+    return h("div",{class:"group", style:hueVar(a)},
+      h("div",{class:"gh"}, h("h3",null,a.name), h("span",null, ids.length+" / "+(a.max||"∞"))),
+      a.where || over || under ? h("div",{class:"where"}, a.where||"", over ? h("span",{style:"color:var(--warn)"}," Over the limit") : "", under ? h("span",{style:"color:var(--warn)"}," Below the minimum") : "") : null,
+      h("div",{class:"members"}, ids.map(id=>tag(id,a.id))),
+      moving && !ids.includes(moving) ? h("button",{class:"moveto", onclick:()=>movePerson(moving,a.id)}, "Move "+(personById(moving)?.name||"")+" here") : null);
+  });
+  // dropped activities can be revived by moving someone into them
+  const dropped = S.acts.filter(a=>!g[a.id]);
+  frag.append(h("section",null,
+    h("h2",null,"The groups"),
+    h("p",{class:"hint"}, moving ? "Now tap “Move here” on another group. Tap the name again to cancel." : "Tap a name to move that person by hand."),
+    h("div",{class:"groups"}, cards),
+    moving && dropped.length ? h("div",{class:"row"}, h("span",{class:"hint"},"Or start a group that didn't make the cut:"),
+      dropped.map(a=>h("button",{class:"pill", onclick:()=>movePerson(moving,a.id)}, a.name))) : null,
+    !moving && dropped.length ? h("p",{class:"hint"}, "Not enough takers this time: "+dropped.map(a=>a.name).join(", ")+".") : null
+  ));
+
+  const unplaced = named.filter(p=>!placed.has(p.id));
+  if(unplaced.length) frag.append(h("section",null, h("h2",null,"Not placed yet"),
+    h("p",{class:"hint"},"They joined after the split. Tap a name to place them, or split again."),
+    h("div",{class:"members", style:"padding:0"}, unplaced.map(p=>tag(p.id,null)))));
+
+  frag.append(h("section",null, h("div",{class:"row"},
+    h("button",{class:"btn", onclick:async()=>{
+      const txt = copyText();
+      try{ await navigator.clipboard.writeText(txt); toast("Copied. Paste it in the group chat."); }
+      catch(e){ const ta=document.getElementById("copy-box"); ta.hidden=false; ta.value=txt; ta.focus(); ta.select(); toast("Select all and copy the text below."); }
+    }},"Copy for the group chat")),
+    h("textarea",{id:"copy-box", class:"field", hidden:true, rows:8, readOnly:true, style:"width:100%;font-family:var(--body)"})));
+  return frag;
+}
+
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && S.moving){ S.moving=null; render(); } });
+render(); connect();
+})();
+</script>
+</body>
+</html>

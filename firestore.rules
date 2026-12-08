@@ -1,0 +1,31 @@
+rules_version = '2';
+// Anyone with the link can read and write, with no sign-in.
+// The checks below only keep entries small and in the right shape.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function shortStr(v, n) { return v is string && v.size() <= n; }
+
+    match /people/{id} {
+      allow read, delete: if true;
+      allow create, update: if shortStr(request.resource.data.name, 40)
+        && request.resource.data.picks is list && request.resource.data.picks.size() <= 3
+        && request.resource.data.keys().hasOnly(['name','picks','buddy','flex','createdAt','updatedAt']);
+    }
+    match /activities/{id} {
+      allow read, delete: if true;
+      allow create, update: if shortStr(request.resource.data.name, 40)
+        && shortStr(request.resource.data.where, 60)
+        && request.resource.data.keys().hasOnly(['name','where','min','max','hue','createdAt']);
+    }
+    match /plan/current {
+      allow read, write: if true;
+    }
+    match /meta/event {
+      allow read, write: if true;
+    }
+    // Everything else stays closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
